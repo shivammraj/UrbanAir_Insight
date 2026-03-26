@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanAir Insight — Air Quality & Respiratory Health Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ANIMATED BACKGROUND -->
+<div class="bg-layer">
+    <canvas id="particleCanvas"></canvas>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+</div>
+
+<!-- HERO HEADER -->
+<section class="hero-header">
+    <div class="hero-inner">
+
+        <div class="hero-datetime-block">
+            <div class="hero-clock" id="heroClock">00:00:00</div>
+            <div class="hero-date"  id="heroDate">-- --- 2026</div>
+            <div class="hero-tz">IST · UTC+5:30</div>
+        </div>
+
+        <div class="hero-center">
+            <div class="hero-badge-wrap">
+                <span class="hero-badge"><span class="badge-dot"></span>SDG-3 · Good Health &amp; Well-being</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="hero-title-main">UrbanAir</span>
+                <span class="hero-title-accent">Insight</span>
+            </h1>
+            <p class="hero-subtitle">Real-time air quality monitoring &amp; respiratory health intelligence across 20 Indian cities</p>
+        </div>
+
+        <div class="hero-stats-row">
+            <div class="hero-stat-block"><span class="hero-stat-number" id="heroCities">20</span><span class="hero-stat-name">Cities</span></div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat-block"><span class="hero-stat-number clr-safe" id="heroSafe">--</span><span class="hero-stat-name">Safe</span></div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat-block"><span class="hero-stat-number clr-moderate" id="heroModerate">--</span><span class="hero-stat-name">Moderate</span></div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat-block"><span class="hero-stat-number clr-unhealthy" id="heroUnhealthy">--</span><span class="hero-stat-name">Unhealthy</span></div>
+            <div class="hero-divider"></div>
+            <div class="hero-stat-block"><span class="hero-stat-number clr-hazardous" id="heroHazardous">--</span><span class="hero-stat-name">Hazardous</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- DASHBOARD -->
+<div class="dashboard-container">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo-mark">
+                <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="15" stroke="var(--accent)" stroke-width="1.5"/>
+                    <path d="M8 20 Q12 10 16 14 Q20 18 24 8" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="16" cy="16" r="3" fill="var(--accent)" opacity="0.6"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-primary">UrbanAir <em>Insight</em></span>
+                <span class="logo-sub">Air Quality × Respiratory Health Intelligence · SDG-3</span>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <div class="topbar-clock">
+                <span class="topbar-clock-time" id="topbarTime">--:--:--</span>
+                <span class="topbar-clock-date" id="topbarDate">-- ---, 2026</span>
+            </div>
+            <div class="view-toggle-wrap">
+                <span class="toggle-opt active" id="labelAqi">AQI</span>
+                <label class="toggle-track"><input type="checkbox" id="viewToggle"><span class="toggle-knob"></span></label>
+                <span class="toggle-opt" id="labelRisk">Risk</span>
+            </div>
+            <div class="feed-chip">
+                <span class="feed-dot" id="feedDot"></span>
+                <span class="feed-label" id="mapFeedStatus">Loading</span>
+            </div>
+            <button class="refresh-btn" id="refreshBtn">
+                <svg class="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                </svg>
+                REFRESH
+            </button>
+        </div>
+    </header>
+
+    <!-- KPI GRID -->
+    <div class="kpi-grid">
+        <div class="kpi-card" data-index="0">
+            <div class="kpi-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">AVERAGE AQI</div><div class="kpi-value" id="avgAqiValue">--</div><div class="kpi-meta">National average</div></div>
+            <div class="kpi-glow"></div>
+        </div>
+        <div class="kpi-card" data-index="1">
+            <div class="kpi-icon-wrap warn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">HIGH RISK CITIES</div><div class="kpi-value clr-hazardous" id="highRiskValue">--</div><div class="kpi-meta">AQI &gt; 200</div></div>
+            <div class="kpi-glow warn"></div>
+        </div>
+        <div class="kpi-card" data-index="2">
+            <div class="kpi-icon-wrap danger"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">WORST CITY AQI</div><div class="kpi-value clr-hazardous" id="worstCityValue">--</div><div class="kpi-meta" id="worstCityName">--</div></div>
+            <div class="kpi-glow danger"></div>
+        </div>
+        <div class="kpi-card" data-index="3">
+            <div class="kpi-icon-wrap city"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="1"/><path d="M10 11V7a2 2 0 0 1 4 0v4"/><path d="M17 11V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v6"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">CITIES MONITORED</div><div class="kpi-value clr-accent" id="citiesMonitoredValue">--</div><div class="kpi-meta">Live tracking</div></div>
+            <div class="kpi-glow city"></div>
+        </div>
+        <div class="kpi-card" data-index="4">
+            <div class="kpi-icon-wrap safe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">SAFE AIR QUALITY</div><div class="kpi-value clr-safe" id="goodAirValue">--</div><div class="kpi-meta">Cities today</div></div>
+            <div class="kpi-glow safe"></div>
+        </div>
+        <div class="kpi-card" data-index="5">
+            <div class="kpi-icon-wrap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="kpi-body"><div class="kpi-label">CORRELATION INDEX</div><div class="kpi-value clr-accent" id="correlationValue">0.87</div><div class="kpi-meta">AQI × Respiratory</div></div>
+            <div class="kpi-glow"></div>
+        </div>
+    </div>
+
+    <!-- DISTRIBUTION BAR -->
+    <div class="dist-bar-wrap">
+        <div class="dist-bar-label">AIR QUALITY DISTRIBUTION ACROSS 20 CITIES</div>
+        <div class="dist-bar-track">
+            <div class="dist-seg seg-safe"      id="segSafe"      style="flex:5"><span>5 Safe</span></div>
+            <div class="dist-seg seg-moderate"  id="segModerate"  style="flex:5"><span>5 Moderate</span></div>
+            <div class="dist-seg seg-unhealthy" id="segUnhealthy" style="flex:4"><span>4 Unhealthy</span></div>
+            <div class="dist-seg seg-hazardous" id="segHazardous" style="flex:6"><span>6 Hazardous</span></div>
+        </div>
+    </div>
+
+    <!-- THREE-COLUMN LAYOUT -->
+    <div class="tri-layout">
+
+        <!-- LEFT: City sidebar -->
+        <aside class="city-sidebar">
+            <div class="sidebar-head">
+                <h3 class="sidebar-title">SELECT LOCATION</h3>
+                <div class="city-count-badge">20</div>
+            </div>
+            <div class="search-wrap">
+                <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input class="search-input" type="text" id="citySearch" placeholder="Search cities...">
+            </div>
+            <div class="city-list" id="cityList">
+                <div class="city-item active" data-city="delhi"       data-aqi="385"><div class="city-item-left"><span class="city-name-text">Delhi</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">385</span></div>
+                <div class="city-item"        data-city="mumbai"      data-aqi="288"><div class="city-item-left"><span class="city-name-text">Mumbai</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">288</span></div>
+                <div class="city-item"        data-city="lucknow"     data-aqi="268"><div class="city-item-left"><span class="city-name-text">Lucknow</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">268</span></div>
+                <div class="city-item"        data-city="jaipur"      data-aqi="245"><div class="city-item-left"><span class="city-name-text">Jaipur</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">245</span></div>
+                <div class="city-item"        data-city="kolkata"     data-aqi="210"><div class="city-item-left"><span class="city-name-text">Kolkata</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">210</span></div>
+                <div class="city-item"        data-city="bangalore"   data-aqi="205"><div class="city-item-left"><span class="city-name-text">Bengaluru</span><span class="city-tag tag-hazardous">HAZARDOUS</span></div><span class="city-aqi-pill hazardous">205</span></div>
+                <div class="city-item"        data-city="ahmedabad"   data-aqi="192"><div class="city-item-left"><span class="city-name-text">Ahmedabad</span><span class="city-tag tag-unhealthy">UNHEALTHY</span></div><span class="city-aqi-pill unhealthy">192</span></div>
+                <div class="city-item"        data-city="hyderabad"   data-aqi="178"><div class="city-item-left"><span class="city-name-text">Hyderabad</span><span class="city-tag tag-unhealthy">UNHEALTHY</span></div><span class="city-aqi-pill unhealthy">178</span></div>
+                <div class="city-item"        data-city="pune"        data-aqi="165"><div class="city-item-left"><span class="city-name-text">Pune</span><span class="city-tag tag-unhealthy">UNHEALTHY</span></div><span class="city-aqi-pill unhealthy">165</span></div>
+                <div class="city-item"        data-city="chennai"     data-aqi="143"><div class="city-item-left"><span class="city-name-text">Chennai</span><span class="city-tag tag-unhealthy">UNHEALTHY</span></div><span class="city-aqi-pill unhealthy">143</span></div>
+                <div class="city-item"        data-city="udupi"       data-aqi="75"><div class="city-item-left"><span class="city-name-text">Udupi</span><span class="city-tag tag-moderate">MODERATE</span></div><span class="city-aqi-pill moderate">75</span></div>
+                <div class="city-item"        data-city="chandigarh"  data-aqi="72"><div class="city-item-left"><span class="city-name-text">Chandigarh</span><span class="city-tag tag-moderate">MODERATE</span></div><span class="city-aqi-pill moderate">72</span></div>
+                <div class="city-item"        data-city="pondicherry" data-aqi="70"><div class="city-item-left"><span class="city-name-text">Pondicherry</span><span class="city-tag tag-moderate">MODERATE</span></div><span class="city-aqi-pill moderate">70</span></div>
+                <div class="city-item"        data-city="goa"         data-aqi="68"><div class="city-item-left"><span class="city-name-text">Goa</span><span class="city-tag tag-moderate">MODERATE</span></div><span class="city-aqi-pill moderate">68</span></div>
+                <div class="city-item"        data-city="trivandrum"  data-aqi="65"><div class="city-item-left"><span class="city-name-text">Trivandrum</span><span class="city-tag tag-moderate">MODERATE</span></div><span class="city-aqi-pill moderate">65</span></div>
+                <div class="city-item"        data-city="panaji"      data-aqi="48"><div class="city-item-left"><span class="city-name-text">Panaji</span><span class="city-tag tag-safe">SAFE</span></div><span class="city-aqi-pill safe">48</span></div>
+                <div class="city-item"        data-city="aizawl"      data-aqi="45"><div class="city-item-left"><span class="city-name-text">Aizawl</span><span class="city-tag tag-safe">SAFE</span></div><span class="city-aqi-pill safe">45</span></div>
+                <div class="city-item"        data-city="portblair"   data-aqi="43"><div class="city-item-left"><span class="city-name-text">Port Blair</span><span class="city-tag tag-safe">SAFE</span></div><span class="city-aqi-pill safe">43</span></div>
+                <div class="city-item"        data-city="shillong"    data-aqi="42"><div class="city-item-left"><span class="city-name-text">Shillong</span><span class="city-tag tag-safe">SAFE</span></div><span class="city-aqi-pill safe">42</span></div>
+                <div class="city-item"        data-city="gangtok"     data-aqi="40"><div class="city-item-left"><span class="city-name-text">Gangtok</span><span class="city-tag tag-safe">SAFE</span></div><span class="city-aqi-pill safe">40</span></div>
+            </div>
+        </aside>
+
+        <!-- CENTER: Map + Charts stacked -->
+        <main class="center-column">
+
+            <!-- Interactive Map -->
+            <div class="map-panel">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                            <circle cx="12" cy="9" r="2.5"/>
+                        </svg>
+                        <h3 class="panel-title">INTERACTIVE AQI MAP — 20 INDIAN CITIES</h3>
+                    </div>
+                    <div class="map-chips">
+                        <div class="map-chip"><span class="chip-label">Nat. Avg</span><span class="chip-value" id="mapAvgAqi">--</span></div>
+                        <div class="map-chip"><span class="chip-label">Best Air</span><span class="chip-value clr-safe" id="mapBestCity">--</span></div>
+                        <div class="map-chip"><span class="chip-label">Worst Air</span><span class="chip-value clr-hazardous" id="mapWorstCity">--</span></div>
+                    </div>
+                </div>
+                <div class="map-viewport" id="leafletMap"></div>
+                <div class="map-legend-row">
+                    <span class="legend-title">AQI SCALE</span>
+                    <div class="legend-item"><span class="legend-swatch swatch-safe"></span>0–50 Safe</div>
+                    <div class="legend-item"><span class="legend-swatch swatch-moderate"></span>51–100 Moderate</div>
+                    <div class="legend-item"><span class="legend-swatch swatch-unhealthy"></span>101–200 Unhealthy</div>
+                    <div class="legend-item"><span class="legend-swatch swatch-hazardous"></span>&gt;200 Hazardous</div>
+                    <div class="legend-item legend-tip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                        Tap city pin to update stats
+                    </div>
+                </div>
+                <div class="map-source-note">Dark tile layer · OpenAQ data · EPSG:4326 · Pulsing markers = live status · Click updates full dashboard</div>
+            </div>
+
+            <!-- Charts stacked below map -->
+            <div class="charts-grid">
+
+                <div class="chart-card" data-index="0">
+                    <div class="chart-card-header">
+                        <div class="chart-card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            AQI TREND — LAST 30 DAYS
+                        </div>
+                        <div class="chart-badge" id="trendCityBadge">DELHI</div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="aqiTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card" data-index="1">
+                    <div class="chart-card-header">
+                        <div class="chart-card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            POLLUTANT DISTRIBUTION
+                        </div>
+                        <div class="chart-badge">μg/m³ · ppb</div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="pollutantChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card chart-full-row" data-index="2">
+                    <div class="chart-card-header">
+                        <div class="chart-card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+                            RESPIRATORY CASES vs AQI — ALL 20 CITIES
+                        </div>
+                        <div class="chart-badge" id="corrBadge">r = 0.87</div>
+                    </div>
+                    <div class="chart-canvas-wrap chart-canvas-tall">
+                        <canvas id="correlationChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- RIGHT: Detail panel -->
+        <aside class="detail-panel">
+
+            <div class="aqi-hero">
+                <div class="aqi-orb-wrap">
+                    <div class="aqi-orb" id="aqiOrb">
+                        <div class="aqi-orb-ring"></div>
+                        <div class="aqi-orb-ring ring-2"></div>
+                        <div class="aqi-number" id="cityAqiLarge">385</div>
+                        <div class="aqi-unit-label" id="statusLabel">AQI</div>
+                    </div>
+                </div>
+                <div class="aqi-city-info">
+                    <h2 class="aqi-city-name" id="cityName">Delhi, India</h2>
+                    <div class="aqi-category-badge hazardous" id="aqiCategoryBadge">HAZARDOUS</div>
+                </div>
+            </div>
+
+            <div class="weather-strip">
+                <div class="weather-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+                    <span class="weather-tile-val" id="temp">--</span><span class="weather-tile-lbl">Temp</span>
+                </div>
+                <div class="weather-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    <span class="weather-tile-val" id="humidity">--</span><span class="weather-tile-lbl">Humidity</span>
+                </div>
+                <div class="weather-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                    <span class="weather-tile-val" id="wind">--</span><span class="weather-tile-lbl">Wind</span>
+                </div>
+                <div class="weather-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FF6D00" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span class="weather-tile-val clr-unhealthy" id="pm25">--</span><span class="weather-tile-lbl">PM2.5</span>
+                </div>
+            </div>
+
+            <div class="pollutants-block">
+                <h4 class="block-title">POLLUTANT LEVELS</h4>
+                <div class="pollutant-list">
+                    <div class="pollutant-row"><span class="pollutant-label">PM2.5</span><div class="pollutant-track"><div class="pollutant-fill" id="pm25Bar" style="width:0%;--bar-color:#FF6D00"></div></div><span class="pollutant-reading" id="pm25Val">--</span></div>
+                    <div class="pollutant-row"><span class="pollutant-label">PM10</span><div class="pollutant-track"><div class="pollutant-fill" id="pm10Bar" style="width:0%;--bar-color:#C62828"></div></div><span class="pollutant-reading" id="pm10Val">--</span></div>
+                    <div class="pollutant-row"><span class="pollutant-label">O₃</span><div class="pollutant-track"><div class="pollutant-fill" id="o3Bar" style="width:0%;--bar-color:#FFD600"></div></div><span class="pollutant-reading" id="o3Val">--</span></div>
+                    <div class="pollutant-row"><span class="pollutant-label">NO₂</span><div class="pollutant-track"><div class="pollutant-fill" id="no2Bar" style="width:0%;--bar-color:#FF6D00"></div></div><span class="pollutant-reading" id="no2Val">--</span></div>
+                    <div class="pollutant-row"><span class="pollutant-label">SO₂</span><div class="pollutant-track"><div class="pollutant-fill" id="so2Bar" style="width:0%;--bar-color:#00C853"></div></div><span class="pollutant-reading" id="so2Val">--</span></div>
+                    <div class="pollutant-row"><span class="pollutant-label">CO</span><div class="pollutant-track"><div class="pollutant-fill" id="coBar" style="width:0%;--bar-color:#00C853"></div></div><span class="pollutant-reading" id="coVal">--</span></div>
+                </div>
+            </div>
+
+            <div class="health-alert-card level-hazardous" id="healthAlert">
+                <div class="health-alert-icon">⚕</div>
+                <div class="health-alert-body">
+                    <div class="health-alert-title" id="healthAlertTitle">Health Advisory</div>
+                    <p class="health-alert-text" id="healthAdvice">Loading health data...</p>
+                </div>
+            </div>
+
+            <div class="health-rec-block" id="healthRecommendation">
+                <h4 class="block-title">⚕ HEALTH RECOMMENDATIONS</h4>
+                <div class="rec-level-tag" id="recommendationLevel"></div>
+                <div class="rec-list" id="recommendationItems"></div>
+            </div>
+
+            <div class="notif-center">
+                <div class="notif-header">
+                    <div><h4 class="notif-title">NOTIFICATIONS</h4><p class="notif-sub">Smart alerts for AQI spikes</p></div>
+                    <span class="notif-status" id="alertStatus">Monitoring</span>
+                </div>
+                <div class="notif-list" id="alertList">
+                    <div class="notif-card neutral"><div class="notif-card-title">All systems nominal</div><div class="notif-card-body">AQI feeds are stable.</div></div>
+                </div>
+                <div class="notif-actions">
+                    <button class="notif-btn" data-action="media">Notify Media</button>
+                    <button class="notif-btn" data-action="authorities">Notify Authorities</button>
+                    <button class="notif-btn" data-action="citizens">Notify Citizens</button>
+                </div>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- API FOOTER -->
+    <footer class="api-footer-section">
+        <div class="api-footer-head">
+            <h3 class="api-footer-title">Developer API Access</h3>
+            <p class="api-footer-sub">Integrate real-time air quality and health data into your urban planning applications</p>
+        </div>
+        <div class="api-endpoints-grid">
+            <div class="endpoint-tile"><span class="endpoint-method get">GET</span><code class="endpoint-path">/api/v1/aqi/city/{cityName}</code><p>Current AQI data for a specific city</p></div>
+            <div class="endpoint-tile"><span class="endpoint-method get">GET</span><code class="endpoint-path">/api/v1/health/respiratory/{cityName}</code><p>Respiratory health statistics</p></div>
+            <div class="endpoint-tile"><span class="endpoint-method get">GET</span><code class="endpoint-path">/api/v1/correlation/aqi-health</code><p>AQI–health correlation data</p></div>
+            <div class="endpoint-tile"><span class="endpoint-method post">POST</span><code class="endpoint-path">/api/v1/alerts/subscribe</code><p>Subscribe to regional AQI alerts</p></div>
+        </div>
+        <div class="api-footer-actions">
+            <button class="api-btn api-docs-btn">View API Documentation</button>
+            <button class="api-btn api-key-btn">Get API Key</button>
+        </div>
+    </footer>
+
+</div>
+
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="footer-brand"><span class="footer-logo">UrbanAir <em>Insight</em></span><p>Air Quality × Respiratory Health Intelligence</p></div>
+        <div class="footer-meta"><span>SDG-3: Good Health &amp; Well-being</span><span class="footer-sep">·</span><span>Data: OpenAQ · Open-Meteo</span><span class="footer-sep">·</span><span>20 Cities Monitored</span></div>
+        <div class="footer-copy">&copy; 2026 UrbanAir Insight — Smart City Health Analytics</div>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
