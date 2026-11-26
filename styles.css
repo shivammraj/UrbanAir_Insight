@@ -357,6 +357,17 @@ body {
 }
 /* Dark-theme Leaflet overrides */
 .leaflet-container { background: #040c1e !important; }
+
+/* ── Dark filter on OSM tiles (no API key needed) ────────
+   invert(100%)          → white bg becomes black
+   hue-rotate(180deg)    → greens/blues become correct hue again
+   brightness(0.75)      → tone down brightness
+   saturate(0.6)         → desaturate slightly for navy feel
+   sepia(0.15)           → subtle warm tint to avoid pure grey
+   ──────────────────────────────────────────────────────── */
+.leaflet-tile {
+    filter: invert(100%) hue-rotate(180deg) brightness(0.75) saturate(0.6) sepia(0.15);
+}
 .leaflet-control-attribution { background: rgba(4,8,18,0.85) !important; color: #455470 !important; font-size: 10px !important; }
 .leaflet-control-attribution a { color: #00E5FF !important; }
 .leaflet-control-zoom a {

@@ -349,16 +349,29 @@ function filterCities(term) {
 
 // ── LEAFLET MAP ─────────────────────────────────────────────
 function initializeLeafletMap() {
+    // India geographic bounds: SW corner (6.5°N, 68°E) → NE corner (37.5°N, 100.5°E)
+    // Extended east to 100.5°E to include Andaman & Nicobar Islands (Port Blair ≈ 92.7°E)
+    const indiaBounds = L.latLngBounds(
+        L.latLng(5.5,  67.0),   // South-West  (slight padding)
+        L.latLng(38.5, 100.5)   // North-East  (covers A&N Islands)
+    );
+
     leafletMap = L.map('leafletMap', {
         center: [22.5, 80.5], zoom: 5,
         zoomControl: true, attributionControl: true,
-        preferCanvas: true
+        preferCanvas: true,
+        // Lock map to India
+        maxBounds: indiaBounds,
+        maxBoundsViscosity: 0.9,   // 0=no resistance, 1=hard stop; 0.9 = firm elastic edge
+        minZoom: 5,
+        maxZoom: 14
     });
 
-    // Dark tile layer — Carto DarkMatter
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-        subdomains:'abcd', maxZoom:14, minZoom:4
+    // Free tile layer — OpenStreetMap (no API key required, always free)
+    // CSS dark filter is applied via styles.css (.leaflet-tile) for dark theme
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains:'abc', maxZoom:14, minZoom:5
     }).addTo(leafletMap);
 
     // Heat layer
