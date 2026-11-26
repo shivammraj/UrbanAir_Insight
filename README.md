@@ -1,89 +1,119 @@
-🌍 UrbanAir Insight — SDG-3 Dashboard
+# 🌍 UrbanAir Insight — SDG-3 Intelligence Dashboard
 
-UrbanAir Insight is a real-time air quality and respiratory health intelligence dashboard designed under UN SDG-3 (Good Health & Well-being). It visualizes AQI data across 20 Indian cities, helping citizens and policymakers understand pollution impact and take informed action.
+> **Real-Time Air Quality & Respiratory Health Intelligence Platform for Indian Cities**  
+> *Aligned with United Nations Sustainable Development Goal 3: Good Health and Well-being.*
 
-🚀 Features
-📍 20 Cities Monitoring
-Covers Safe, Moderate, Unhealthy, and Hazardous air-quality zones across India
-🎯 Smart AQI Categorization
-🟢 Safe
-🟡 Moderate
-🟠 Unhealthy
-🔴 Hazardous
-🗺️ Interactive Heatmap (Leaflet.js)
-Accurate city coordinates
-Real-time AQI intensity visualization
-Hover tooltips (City + AQI + Status)
-📊 Data Visualization (Chart.js)
-AQI Trends (Last 30 Days)
-Pollution Distribution
-AQI vs Respiratory Correlation
-📈 KPI Metrics Dashboard
-Average AQI
-High-risk cities
-Worst city detection
-Cities monitored
-Correlation index
-🎨 Modern UI/UX
-Dark premium theme
-Glassmorphism + glow effects
-Smooth hover animations
-Particle animated background
-🔔 Smart Notification System (Concept)
-Alerts citizens during hazardous AQI
-Visual + sound-based warning simulation
-🧠 Problem Statement
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-00E5FF?style=for-the-badge&logo=github)](https://shivammraj.github.io/UrbanAir_Insight/)
+[![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+[![Chart.js](https://img.shields.io/badge/Chart.js-4.4.0-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)](https://www.chartjs.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-Air pollution is a silent killer. Most citizens lack real-time, easy-to-understand data about how air quality affects their health. This dashboard bridges that gap by combining AQI monitoring + health insights into one intuitive platform.
+---
 
-💡 Solution
+## 📌 Overview
 
-UrbanAir Insight transforms raw pollution data into:
+Air pollution is a silent public health crisis. In many urban environments, citizens lack intuitive, spatial, and actionable data on how air pollution directly impacts respiratory health. 
 
-Visual insights
-Health recommendations
-Risk classification
+**UrbanAir Insight** bridges this gap by merging geospatial AQI monitoring with epidemiological correlation modeling across **20 major Indian cities**. It visualizes pollution hotspots, assesses respiratory risk levels, and delivers tailored health recommendations through a high-performance, dark-mode command center.
 
-This enables:
+---
 
-Awareness
-Prevention
-Better decision-making
-🛠️ Tech Stack
-Frontend: HTML, CSS, JavaScript
-Visualization: Chart.js
-Map: Leaflet.js + Heatmap
-Styling: Custom CSS (Dark UI + animations)
-📂 Project Structure
-UrbanAir/
-│── index.html     # Main dashboard UI
-│── styles.css     # Styling & animations
-│── script.js      # Logic, data & interactivity
-⚙️ How to Run
-Download or clone the repository
-Open index.html in your browser
-That’s it — dashboard runs locally 🚀
-📊 Data Coverage
-Total Cities: 20
-Categories:
-5 Safe
-5 Moderate
-4 Unhealthy
-6 Hazardous
+## 🚀 Key Features
 
-Includes cities like:
-Delhi, Mumbai, Lucknow, Shillong, Gangtok, Panaji, Chandigarh, etc.
+### 🗺️ Geospatial Intelligence & Interactive Heatmap
+- **Strict India Boundary Lock**: Map viewport is programmatically restricted to India's sovereign boundaries ($5.5^\circ\text{N}, 67.0^\circ\text{E}$ to $38.5^\circ\text{N}, 100.5^\circ\text{E}$), including the Andaman & Nicobar Islands and Northeast states.
+- **100% Free & Keyless Tiles**: Powered by OpenStreetMap tiles filtered through custom CSS inversion and hue rotation for a native dark-navy theme — **zero external API key dependencies**.
+- **Dynamic Heatmap & Live Pins**: Real-time AQI intensity gradient overlay with interactive, pulsing city pins displaying instant telemetry on hover/click.
 
-🌱 Future Scope
-🔗 Live AQI API integration
-📱 Mobile app version
-🤖 AI-based pollution prediction
-🔔 Real-time push notifications
-🏥 Health risk personalization
-👨‍💻 Team
-Shivam Raj
-Satyam Kaurav
-🏁 Conclusion
+### 📊 Deep-Dive Visual Analytics
+- **30-Day AQI Trendlines**: Historical time-series curves with safe-threshold references.
+- **Multipollutant Breakdown**: Real-time monitoring of $\text{PM}_{2.5}$, $\text{PM}_{10}$, $\text{NO}_2$, $\text{SO}_2$, $\text{CO}$, and $\text{O}_3$ with statutory safety limits.
+- **Epidemiological Scatter & Regression**: Live calculation of Pearson correlation coefficient ($r = 0.963$) demonstrating strong linear correlation between AQI and respiratory hospital admissions per 100k population.
 
-UrbanAir Insight isn’t just a dashboard—it’s a step toward health-aware cities.
-Because clean air shouldn’t be a privilege… it should be a standard.
+### 🎯 4-Tier AQI Risk Classification
+| Category | AQI Range | Color Code | Actionable Guidance |
+| :--- | :---: | :---: | :--- |
+| **Safe** | 0 – 50 | `🟢 #00C853` | Ideal conditions for outdoor physical activities. |
+| **Moderate** | 51 – 100 | `🟡 #FFB800` | Sensitive groups should monitor exertion; acceptable for general public. |
+| **Unhealthy** | 101 – 200 | `🟠 #FF6D00` | Wear N95 masks outdoors; reduce prolonged physical activity. |
+| **Hazardous** | 201+ | `🔴 #FF1744` | Health alert: Avoid all outdoor exposure; run HEPA air purifiers indoors. |
+
+### ⚡ Ambient Modern UI/UX
+- Cyberpunk/Deep-Space glassmorphic visual language (`#030810` background, `#00E5FF` electric teal accents).
+- High-efficiency canvas particle engine simulating airborne particulate movement.
+- Live clock, responsive layout, and keyboard-friendly city search filter.
+
+---
+
+## 🏙️ Monitored Cities Coverage
+
+The platform continuously monitors 20 geographically diverse urban centers across India:
+
+```
+North:      Delhi (Hazardous), Lucknow (Hazardous), Kanpur (Hazardous), Chandigarh (Unhealthy), Srinagar (Safe)
+West:       Mumbai (Unhealthy), Ahmedabad (Hazardous), Pune (Moderate), Jaipur (Hazardous)
+South:      Bengaluru (Moderate), Chennai (Moderate), Hyderabad (Unhealthy), Kochi (Safe)
+East/NE:    Kolkata (Hazardous), Patna (Hazardous), Shillong (Safe), Gangtok (Safe), Aizawl (Safe)
+Central/NW: Bhopal (Moderate), Panaji (Safe)
+```
+
+---
+
+## 🛠️ Architecture & Tech Stack
+
+- **Core**: Semantic HTML5, Modular Vanilla JavaScript (ES6+), CSS3 Variables & Flexbox/Grid.
+- **Mapping & GIS**: [Leaflet.js 1.9.4](https://leafletjs.com/) + [Leaflet.heat](https://github.com/Leaflet/Leaflet.heat) with OpenStreetMap integration.
+- **Charts & Statistics**: [Chart.js 4.4.0](https://www.chartjs.org/) for multi-axis graphs and linear regression trendlines.
+- **Typography**: *Rajdhani* (HUD display), *DM Sans* (Body), *JetBrains Mono* (Telemetry metrics).
+- **Hosting & CI/CD**: GitHub Pages with automated GitHub Actions static deployment workflow.
+
+---
+
+## 📂 Repository Structure
+
+```plaintext
+UrbanAir_Insight/
+├── index.html                # Main application interface and DOM structure
+├── styles.css                # Dark-space theme, animations, and Leaflet overrides
+├── script.js                 # Data models, Leaflet map logic, and Chart.js controllers
+└── README.md                 # Project documentation and technical specs
+```
+
+---
+
+## ⚙️ Local Setup & Quick Start
+
+No package manager, build tool, or backend server required!
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/shivammraj/UrbanAir_Insight.git
+   cd UrbanAir_Insight
+   ```
+
+2. **Launch the dashboard:**
+   - Simply double-click `index.html` to open it directly in any modern web browser.
+   - Or serve with a lightweight local server:
+     ```bash
+     npx serve .
+     # or using Python
+     python -m http.server 3000
+     ```
+
+3. **Access via browser:**
+   ```
+   http://localhost:3000
+   ```
+
+---
+
+## 👥 Contributors
+
+- **Shivam Raj** ([@shivammraj](https://github.com/shivammraj))
+- **Satyam Kaurav**
+
+---
+
+## 📄 License
+
+This project is open-source and available under the [MIT License](LICENSE).
